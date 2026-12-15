@@ -14,6 +14,8 @@ P(W) = 16(2W − 1)    for every W ≡ 1 (mod 3), W ≥ 7.
 
 ## Why: two gliders and three bounces
 
+![Langton's ant on a 13×3 torus: slow glider west, bounce, fast column glider east twice, bounce back, final wipe](gliders.png)
+
 After a short setup the ant leaves a little debris and launches a **slow glider** G1: 7 black cells that move one column west and one row every 10 steps. G1 circles the torus once and bounces off the debris. That turns it into a **fast glider** G2, which is just a full column of 3 black cells walking one column east every 6 steps. G2 circles twice, bounces back into G1, and G1's final lap wipes the board clean with the ant home.
 
 Each column therefore costs 10 + 6 + 6 + 10 = 32 steps, which gives 32W − 16.
