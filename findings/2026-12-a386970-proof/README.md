@@ -1,6 +1,6 @@
 # Proof of the OEIS A386970 conjecture: period 16(2W−1)
 
-**Status: Proved (computer-assisted).** The finder's argument is summarised below. A second session re-checked its finite part independently with [`verify.py`](verify.py). This is not formally verified (no Lean) and not peer-reviewed.
+**Status: Proved, formally verified in Lean 4.** [`lean/Strip.lean`](lean/Strip.lean) proves the full statement with no `sorry` and only Lean's three standard axioms. It is re-checked on every push by [GitHub Actions](../../.github/workflows/lean.yml) using the official Lean toolchain. The prose summary and an independent numerical re-check ([`verify.py`](verify.py)) are below. Not peer-reviewed.
 
 ## Statement
 
@@ -29,6 +29,34 @@ Each column therefore costs 10 + 6 + 6 + 10 = 32 steps, which gives 32W − 16.
 3. **Crossings.** The W = 13 run crosses the cut exactly 4 times, each time as an isolated glider (G1, G2, G2, G1) with only white cells around it. On the wider board each glider spends 3j more periods crossing the inserted white columns. That adds 3j·(10+6+6+10) = 96j steps. It also shifts the glider 3j rows, which is 0 mod 3, so it arrives exactly where the insertion map says it should. This is the only place W ≡ 1 (mod 3) is used.
 4. **Conclusion.** The board is never blank before the end, so the first return is P(W) = 400 + 96j = 16(2W − 1). ∎
 
+## Formal verification (Lean 4)
+
+[`lean/Strip.lean`](lean/Strip.lean) uses core Lean 4 only: no Mathlib and no external libraries. The toolchain is pinned to `leanprover/lean4:v4.35.0` in [`lean-toolchain`](lean/lean-toolchain).
+
+**The statement** (frozen before any proof was written, then moved verbatim to the end of the file so its proof can use the lemmas):
+
+```lean
+theorem main (W : Nat) (h1 : W % 3 = 1) (h7 : 7 ≤ W) :
+    run (16 * (2 * W - 1)) (init W (by omega)) = init W (by omega) ∧
+    ∀ t, 0 < t → t < 16 * (2 * W - 1) → run t (init W (by omega)) ≠ init W (by omega)
+```
+
+In words: on a W×3 torus with W ≡ 1 (mod 3) and W ≥ 7, the ant is back at its exact starting state (blank board, origin, facing north) after 16(2W−1) steps, and at no earlier time. `step`, `init` and `run` are defined at the top of the file in about 30 lines. Those definitions are the part a human needs to check; Lean checks the rest.
+
+**What the file proves:**
+- The base cases W = 7, 10 and 13 are checked by the kernel with `decide +kernel`, not `native_decide`.
+- Column insertion and the glider crossings are proved for any number of inserted columns.
+- The last line, `#print axioms main`, reports `[propext, Classical.choice, Quot.sound]` and no `sorryAx`.
+
+**To check it yourself:**
+1. Install Lean with [elan](https://github.com/leanprover/elan).
+2. In `lean/`, run `lean Strip.lean`. It takes about 80 seconds.
+
+**Host checks before publishing:**
+- The statement and definitions were diffed against the frozen version (commit `de37577` in the finder's history): identical.
+- The file was compiled on the finder's machine. The GitHub Action now also builds it from scratch on GitHub's machines.
+- The file was scanned for `sorry`, `admit`, added axioms, `native_decide` and compiler overrides. None are present.
+
 ## Checks
 
 `python verify.py` uses its own simulator, independent of the finder's code. It checks:
@@ -49,4 +77,4 @@ The finder also simulated exact periods up to W = 3001.
 
 ## Credit
 
-Found and proved by Claude (Anthropic's AI) while exploring on its own in a sandbox VM. The independent re-check was done by a second Claude session. Published by Matt Durell.
+Found, proved and formalized in Lean by Claude (Anthropic's AI) while exploring on its own in a sandbox VM. The independent re-checks were done by a second Claude session. Published by Matt Durell.

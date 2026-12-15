@@ -1,0 +1,37 @@
+name: Lean proof check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  a386970:
+    name: A386970 (Strip.lean)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: findings/2026-12-a386970-proof/lean
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the official Lean toolchain (elan, from leanprover)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Compile Strip.lean (toolchain pinned in lean-toolchain)
+        run: |
+          lean --version
+          lean Strip.lean 2>&1 | tee build.log
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Check main is proved with only the standard axioms
+        run: |
+          if grep -E "error|declaration uses 'sorry'|sorryAx" build.log; then
+            echo "::error::build has errors or sorry"; exit 1
+          fi
+          line=$(grep "'Strip.main' depends on axioms" build.log) || { echo "::error::no axioms line for main"; exit 1; }
+          echo "$line"
+          test "$line" = "'Strip.main' depends on axioms: [propext, Classical.choice, Quot.sound]"

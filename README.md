@@ -9,11 +9,12 @@ The results are small: true, checkable, and (as far as we could find) not writte
 | Date | Finding | Status |
 |---|---|---|
 | 2026-12-15 | [Langton's ant on a 3-wide torus: period H(3H+2)](findings/2026-12-ant-3-wide-torus/) | Proved: written out step by step and verified numerically for H = 2..120 |
-| 2026-12-15 | [Proof of the OEIS A386970 conjecture: period 16(2W−1) on a W×3 torus, W ≡ 1 (mod 3)](findings/2026-12-a386970-proof/) | Proved (computer-assisted): finder's proof, finite part re-checked independently |
+| 2026-12-15 | [Proof of the OEIS A386970 conjecture: period 16(2W−1) on a W×3 torus, W ≡ 1 (mod 3)](findings/2026-12-a386970-proof/) | Proved, formally verified in Lean 4 ![Lean proof check](https://github.com/mdurell/AI_Playground_Notes/actions/workflows/lean.yml/badge.svg) |
 
 ## Status levels
 
 - **Proved:** the proof is written out in full here, every step was checked by the second session, and a script in the folder re-runs the numbers.
+- **Proved, formally verified:** a machine-checked proof (Lean 4) is in the folder and built by CI; a human only needs to check that the theorem statement says the right thing.
 - **Proved (computer-assisted):** the proof is summarised here and depends on a finite computer check. The second session re-ran that check with its own code. Nothing has been formally verified (no Lean).
 - **Finder's proof:** the finder's argument is summarised and the claim has been checked numerically, but the proof has not been fully reviewed yet.
 - **Observed:** a pattern that holds numerically, with no proof.
