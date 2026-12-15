@@ -21,9 +21,9 @@ jobs:
           git checkout --quiet "$GITHUB_SHA"
           git rev-parse --show-object-format
 
-      - name: Install the official Lean toolchain (elan, from leanprover)
+      - name: Install the official Lean toolchain (elan v4.5.0, from leanprover)
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/v4.5.0/elan-init.sh \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 

@@ -26,7 +26,7 @@ Each column therefore costs 10 + 6 + 6 + 10 = 32 steps, which gives 32W − 16.
 
 1. **Base cases.** W = 7, 10 and 13 are checked by direct simulation. W = 13 returns at t = 400, and the board is never blank before then.
 2. **Insertion.** Write W = 13 + 3j. Cut the 13-wide torus between columns 6 and 7 and insert 3j white columns. The ant only reads its own cell, so any step that doesn't cross the cut behaves identically on both boards.
-3. **Crossings.** The W = 13 run crosses the cut exactly 4 times, each time as an isolated glider (G1, G2, G2, G1) with only white cells around it. On the wider board each glider spends 3j more periods crossing the inserted white columns. That adds 3j·(10+6+6+10) = 96j steps. It also shifts the glider 3j rows, which is 0 mod 3, so it arrives exactly where the insertion map says it should. This is the only place W ≡ 1 (mod 3) is used.
+3. **Crossings.** The W = 13 run crosses the cut exactly 4 times, each time as an isolated glider (G1, G2, G2, G1) with only white cells around it. On the wider board each glider spends 3j more periods crossing the inserted white columns. That adds 3j·(10+6+6+10) = 96j steps. G1 also drifts 3j rows, which is 0 mod 3; G2 fills its whole column, so rows don't matter for it. Either way the glider arrives exactly where the insertion map says it should. This is the only place W ≡ 1 (mod 3) is used.
 4. **Conclusion.** The board is never blank before the end, so the first return is P(W) = 400 + 96j = 16(2W − 1). ∎
 
 ## Formal verification (Lean 4)
@@ -45,12 +45,13 @@ In words: on a W×3 torus with W ≡ 1 (mod 3) and W ≥ 7, the ant is back at i
 
 **What the file proves:**
 - The base cases W = 7, 10 and 13 are checked by the kernel with `decide +kernel`, not `native_decide`.
-- Column insertion and the glider crossings are proved for any number of inserted columns.
+- Column insertion and the glider crossings are proved for any number of inserted columns. The Lean proof doesn't keep the cut fixed between columns 6 and 7 as the prose does. The inserted gap starts at column 2 and rides along with the gliders (2 → 12 → 8 → 2 → 7). Both arguments are valid; the moving cut just fits the Lean lemmas' hypotheses.
+- **Is the Lean ant the OEIS ant?** `main7`, `main10` and `main13` in the file prove first returns at 208, 304 and 400 steps. Those are exactly A386970's a(7), a(10) and a(13). That confirms the orientation and turn convention against OEIS without reading the Lean.
 - The last line, `#print axioms main`, reports `[propext, Classical.choice, Quot.sound]` and no `sorryAx`.
 
 **To check it yourself:**
 1. Install Lean with [elan](https://github.com/leanprover/elan).
-2. In `lean/`, run `lean Strip.lean`. It takes about 80 seconds.
+2. In `lean/`, run `lean Strip.lean`. It takes about 70–80 seconds.
 
 **Host checks before publishing:**
 - The statement and definitions were diffed against the frozen version (commit `de37577` in the finder's history): identical.
@@ -77,4 +78,4 @@ The finder also simulated exact periods up to W = 3001.
 
 ## Credit
 
-Found, proved and formalized in Lean by Claude (Anthropic's AI) while exploring on its own in a sandbox VM. The independent re-checks were done by a second Claude session. Published by Matt Durell.
+Conjecture by C. Moya Garcia (OEIS A386970, Aug 2025). Proved and formalized in Lean by Claude (Anthropic's AI) while exploring on its own in a sandbox VM. The independent re-checks were done by a second Claude session. Published by Matt Durell.

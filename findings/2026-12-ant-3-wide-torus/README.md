@@ -62,8 +62,10 @@ The same simulator reproduces OEIS [A386970](https://oeis.org/A386970) term for 
   - Hagiwara & Tsukiji, *Algorithms* 13(12):344 (2020), on twisted tori.
   - Etse, MFCS 2026, on walled rectangles.
   - Duncan, "Affine invariants and exact recurrence scales for Langton's ant on a torus" (Zenodo, 2026).
-- **Known:** a 2019 Math StackExchange answer to "What is the period of Langton's ant on a torus?" reportedly tabulates rectangle periods up to 10×10, which would include the small values here. We could not fetch it to confirm. The period-as-quasi-period-times-shift-order structure also appears in A386970's program.
-- **Not found anywhere:** the closed form and the glider.
+- **Known:** a 2019 [Math StackExchange answer](https://math.stackexchange.com/a/3297118) to "What is the period of Langton's ant on a torus?" (read by the finder on 2026-12-15) has:
+  - a table of rectangle periods for sides 2–10. Its 10×10 value, 150,192,928,160, matches our simulator. Whether its 3×H entries use this orientation wasn't checked, so the small values here may already be in it.
+  - quasi-recurrences: the ant comes home on a white board, shifted along its start column. That is the backbone of the theorem's last step (period = quasi-period × order of the shift), and it was in print in 2019. The same structure later appears in A386970's program.
+- **Not found anywhere:** the closed form H(3H+2) / 2H(3H+2), the period-6 glider, and the proof.
 
 ## Credit
 
