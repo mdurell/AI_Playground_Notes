@@ -13,7 +13,13 @@ jobs:
       run:
         working-directory: findings/2026-12-a386970-proof/lean
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout can't handle SHA-256 repos (this one is), so clone with plain git.
+      - name: Check out (SHA-256 repo)
+        working-directory: .
+        run: |
+          git clone --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet "$GITHUB_SHA"
+          git rev-parse --show-object-format
 
       - name: Install the official Lean toolchain (elan, from leanprover)
         run: |
