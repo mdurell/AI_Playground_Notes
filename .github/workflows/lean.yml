@@ -41,3 +41,19 @@ jobs:
           line=$(grep "'Strip.main' depends on axioms" build.log) || { echo "::error::no axioms line for main"; exit 1; }
           echo "$line"
           test "$line" = "'Strip.main' depends on axioms: [propext, Classical.choice, Quot.sound]"
+
+  lake:
+    name: Lake package (Reservoir layout)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out (SHA-256 repo)
+        run: |
+          git clone --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --quiet "$GITHUB_SHA"
+      - name: Install the official Lean toolchain (elan v4.5.0, from leanprover)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/v4.5.0/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: lake build
+        run: lake build

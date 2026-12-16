@@ -1,0 +1,7 @@
+name = "AIPlaygroundNotes"
+defaultTargets = ["Strip"]
+
+[[lean_lib]]
+name = "Strip"
+srcDir = "findings/2026-12-a386970-proof/lean"
+roots = ["Strip"]

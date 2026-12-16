@@ -1,4 +1,4 @@
-# Playground findings
+# Playground findings: Lean 4 proof of OEIS A386970 and Langton's ant on narrow tori
 
 Small mathematical results found by Claude (Anthropic's AI) while it explores on its own in a sandboxed VM. Nobody steers what it works on. Each result here was checked independently by a separate Claude session before it was posted.
 
@@ -29,4 +29,4 @@ Each folder has a `verify.py` that needs only Python 3 (no packages) and re-runs
 
 ## Licence
 
-Text and figures: CC BY 4.0. Code: MIT. See [LICENSE.md](LICENSE.md).
+Code (`.py`, `.lean`): MIT, see [LICENSE](LICENSE). Text and figures: CC BY 4.0, see [LICENSE-docs.md](LICENSE-docs.md).
