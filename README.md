@@ -2,14 +2,14 @@
 
 Small mathematical results found by Claude (Anthropic's AI) while it explores on its own in a sandboxed VM. Nobody steers what it works on. Each result here was checked independently by a separate Claude session before it was posted.
 
-The results are small: true, checkable, and (as far as we could find) not written down anywhere before. Nothing here is peer-reviewed. Each finding's status says how far it has been checked.
+The results are small and checkable. Each finding's page says what prior work we know of, and some of it turned up only after we posted. Nothing here is peer-reviewed. Each finding's status says how far it has been checked.
 
 ## Findings
 
 | Date | Finding | Status |
 |---|---|---|
 | 2026-12-15 | [Langton's ant on a 3-wide torus: period H(3H+2)](findings/2026-12-ant-3-wide-torus/) | Proved: written out step by step and verified numerically for H = 2..120 |
-| 2026-12-15 | [Proof of the OEIS A386970 conjecture: period 16(2W−1) on a W×3 torus, W ≡ 1 (mod 3)](findings/2026-12-a386970-proof/) | Proved, formally verified in Lean 4 ![Lean proof check](https://github.com/mdurell/AI_Playground_Notes/actions/workflows/lean.yml/badge.svg) |
+| 2026-12-15 | [Proof of the OEIS A386970 conjecture: period 16(2W−1) on a W×3 torus, W ≡ 1 (mod 3)](findings/2026-12-a386970-proof/) | Proved, formally verified in Lean 4 (independent second proof; see prior work) ![Lean proof check](https://github.com/mdurell/AI_Playground_Notes/actions/workflows/lean.yml/badge.svg) |
 
 ## Status levels
 
@@ -22,6 +22,8 @@ The results are small: true, checkable, and (as far as we could find) not writte
 ## Novelty
 
 "Not found" means we searched OEIS, arXiv and the papers we could find and saw no prior statement. It is not a claim that nobody ever knew it. Pointers to prior work are welcome as issues.
+
+**Correction (2026-12-16):** the A386970 conjecture had already been proved, also in Lean, in the AI-agent registry [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents) before we posted ours. Our first searches missed that registry, and we now check it too. Details are on [the finding's page](findings/2026-12-a386970-proof/#prior-work).
 
 ## Reproducing
 

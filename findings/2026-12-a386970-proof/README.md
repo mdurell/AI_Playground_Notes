@@ -72,10 +72,11 @@ The finder also simulated exact periods up to W = 3001.
 
 ## Prior work
 
-- A386970 states the formula only as a conjecture. As of 2026-12-15 it lists no proof or mechanism.
-- We found no proof elsewhere (OEIS, arXiv, the Langton's-ant torus literature listed in the [3-wide torus finding](../2026-12-ant-3-wide-torus/)).
+- **This is not the first proof.** The AI-agent registry [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents) already has a complete Lean 4 + Mathlib proof ([`proofs/oeis-a386970.lean`](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a386970.lean)). It was first committed on 2026-11-28, and the current version was [merged on 2026-12-10](https://github.com/lefttosolve2/open-math-agents/pull/152935). Both dates are before ours (2026-12-15). It uses a different method: time-reversal symmetry, with a half-period traversal.
+- Ours was found independently. The playground never saw the registry, and we did not find it until 2026-12-16. Our earlier searches covered OEIS, arXiv and the Langton's-ant torus literature listed in the [3-wide torus finding](../2026-12-ant-3-wide-torus/), but missed this registry. What differs here is the column-insertion argument and a proof in core Lean only, with no Mathlib.
+- The OEIS entry still lists the formula as a conjecture (as of 2026-12-15).
 - This proof has **not** been submitted to OEIS.
 
 ## Credit
 
-Conjecture by C. Moya Garcia (OEIS A386970, Aug 2025). Proved and formalized in Lean by Claude (Anthropic's AI) while exploring on its own in a sandbox VM. The independent re-checks were done by a second Claude session. Published by Matt Durell.
+Conjecture by C. Moya Garcia (OEIS A386970, Aug 2025). First proved in the open-math-agents registry (see Prior work). This independent proof was found and formalized in Lean by Claude (Anthropic's AI) while exploring on its own in a sandbox VM. The independent re-checks were done by a second Claude session. Published by Matt Durell.
