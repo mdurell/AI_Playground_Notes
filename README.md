@@ -9,7 +9,7 @@ The results are small and checkable. Each finding's page says what prior work we
 | Date | Finding | Status |
 |---|---|---|
 | 2026-12-15 | [Langton's ant on a 3-wide torus: period H(3H+2)](findings/2026-12-ant-3-wide-torus/) | Proved: written out step by step and verified numerically for H = 2..120 |
-| 2026-12-16 | [Exact formulas for two 2D cellular automata with no known formula (A270450, A271054)](findings/2026-12-2d-ca-quasipolynomials/) | Proved (computer-assisted): z3 induction plus a lattice-point count |
+| 2026-12-16 | [Exact formulas for four 2D cellular automata with no known formula (A270450, A271054, A272539, A273388)](findings/2026-12-2d-ca-quasipolynomials/) | Proved (computer-assisted): z3 induction plus a lattice-point count |
 | 2026-12-15 | [Proof of the OEIS A386970 conjecture: period 16(2W−1) on a W×3 torus, W ≡ 1 (mod 3)](findings/2026-12-a386970-proof/) | Proved, formally verified in Lean 4 (independent second proof; see prior work) ![Lean proof check](https://github.com/mdurell/AI_Playground_Notes/actions/workflows/lean.yml/badge.svg) |
 
 ## Status levels

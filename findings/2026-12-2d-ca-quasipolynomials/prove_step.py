@@ -1,27 +1,28 @@
 """Step half of the proof (needs z3: pip install z3-solver). Uses the simulator in verify.py.
 
-Claim for rule R and stage t >= 40: the cell (x, y) is
+Claim for rule R and stage t >= T0 (40, 40, 50, 60 for rules 161, 259, 491, 662): the cell (x, y) is
     background(t)                                   if u + v > t   (outside the light cone),
     F(clip_K(forms(t, u, v)), t mod p, u mod p, v mod p)   otherwise,
-with u = max(|x|,|y|), v = min(|x|,|y|) and F the table learned from the simulation on stages 40..LEARN.
-Base: stage 40 is in the learning window, and learning had no conflicts, so the claim holds at t = 40.
-Step: z3 shows that, for every t >= 40, applying the rule to the claimed stage t gives the claimed stage t+1
+with u = max(|x|,|y|), v = min(|x|,|y|) and F the table learned from the simulation on stages T0..LEARN.
+Base: stage T0 is in the learning window, and learning had no conflicts, so the claim holds at t = T0.
+Step: z3 shows that, for every t >= T0, applying the rule to the claimed stage t gives the claimed stage t+1
 at every cell, and that no cell inside the cone ever needs a key missing from F. The pattern is symmetric under
 the 8 symmetries of the square, so centres with 0 <= y <= x suffice; one query per
 (t mod p, u mod p, v mod p) x {origin, axis, diagonal, interior}.
 --flip changes one ON entry of F to OFF; the proof must then fail.
 
-Usage: python prove_step.py 161 | 259   [--flip]
+Usage: python prove_step.py 161 | 259 | 491 | 662   [--flip]
 """
 import sys, itertools, time
 import z3
-from verify import simulate, background, bit, FORMSETS, T0, CASES
+from verify import simulate, background, bit, FORMSETS, CASES
 
 
 def main():
     rule = int(sys.argv[1]); flip = "--flip" in sys.argv
     case = next(c for c in CASES if c[0] == rule)
     _, A, fs, p, K, L = case[:6]
+    T0 = case[9]
     forms = FORMSETS[fs]; nf = len(forms)
     _, frames = simulate(rule, L, keep=set(range(T0, L + 1)))
     F = {}

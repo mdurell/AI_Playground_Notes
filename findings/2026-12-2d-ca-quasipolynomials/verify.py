@@ -3,12 +3,12 @@
 For each rule it
   1. simulates the CA from a single ON cell (bit-parallel rows, one int per row) and compares the
      first 30 terms with the OEIS b-file,
-  2. learns the table F(clipped forms, residues) on stages 40..LEARN and checks it has no conflicts
-     (the z3 half, prove_step.py, then shows the table is right for every stage >= 40),
+  2. learns the table F(clipped forms, residues) on stages T0..LEARN and checks it has no conflicts
+     (the z3 half, prove_step.py, then shows the table is right for every stage >= T0),
   3. computes the arrangement bound S0 and period Q (count argument, see README),
   4. checks the stated formula and generating function against the simulation up to S0 + 3Q and beyond.
 
-Usage: python verify.py            (both rules, under a minute)
+Usage: python verify.py            (all four rules, a few minutes)
 """
 import itertools
 from fractions import Fraction as Fr
@@ -83,6 +83,8 @@ FORMSETS = {
     # (n, u, v) coefficients; u = max(|x|,|y|), v = min(|x|,|y|)
     "eight": [(1, -1, 0), (0, 1, -1), (0, 0, 1), (1, -1, -1), (1, -2, 0), (1, 0, -2), (1, -1, -2), (1, -2, -1)],
     "three": [(0, 0, 1), (1, -1, -1), (1, -1, -4)],
+    "four": [(0, 0, 1), (0, 1, -1), (1, -1, -1), (1, -1, -4)],
+    "lattice": [(0, 1, -1), (0, 0, 1), (1, -1, -1)],
 }
 
 
@@ -174,14 +176,59 @@ def qp161(n):
     return (280 if r % 2 == 0 else 1080) * m * m + b * m + c
 
 
+def gf_from(numd, sign, factors):
+    """sign * N(x) / prod(factors), factors written low -> high as printed; normalised so den[0] = 1."""
+    num = [sign * numd.get(i, 0) for i in range(max(numd) + 1)]
+    den = prod(factors)
+    if den[0] == -1:
+        num = [-c for c in num]; den = [-c for c in den]
+    assert den[0] == 1
+    return num, den
+
+
+XM1, XP1 = [-1, 1], [1, 1]  # (x - 1), (x + 1)
+# Rule 491 (A272539): N / ((x-1)^3 (x+1)^3 (x^2+1)^2 (x^4-x^3+x^2-x+1)(x^4+x^3+x^2+x+1))
+N491 = {43: 16, 42: -8, 41: 12, 40: -28, 39: -12, 37: -16, 36: 48, 35: -16, 34: 16, 33: 4, 32: -20, 31: 12, 30: 16,
+        29: -8, 28: 8, 27: 8, 26: -40, 25: 20, 24: -16, 23: -12, 22: 16, 21: -12, 20: 4, 19: 17, 18: -8, 17: 8, 16: 7,
+        15: -42, 14: -9, 13: -84, 12: -3, 11: -127, 10: -31, 9: -93, 8: -56, 7: -100, 6: -51, 5: -66, 4: -39, 3: -32,
+        2: -13, 1: -5, 0: -1}
+GF491 = gf_from(N491, 1, [XM1] * 3 + [XP1] * 3 + [[1, 0, 1]] * 2 + [[1, -1, 1, -1, 1], [1, 1, 1, 1, 1]])
+# Rule 662 (A273388): -N / ((x-1)^3 (x+1)^3 (x^2+1)^2 (x^4+1))
+N662 = {45: 12, 44: 4, 43: 24, 42: -12, 41: -16, 40: -12, 39: -52, 37: 8, 36: 16, 35: -16, 34: 20, 32: 36, 31: 36,
+        30: -24, 29: -20, 28: -40, 27: 28, 26: 12, 25: 4, 24: -60, 23: 20, 22: 24, 20: 44, 19: -44, 18: -40, 17: 40,
+        16: 56, 15: -36, 14: -44, 13: 13, 12: 5, 11: 20, 10: 4, 9: -1, 8: 3, 7: 20, 6: 4, 5: 19, 4: 11, 3: 16, 2: 8,
+        1: 5, 0: 1}
+GF662 = gf_from(N662, -1, [XM1] * 3 + [XP1] * 3 + [[1, 0, 1]] * 2 + [[1, 0, 0, 0, 1]])
+BC491 = {0: (60, 25), 1: (108, -40), 2: (204, 37), 3: (492, 0), 4: (268, 57), 5: (636, 40), 6: (412, 93),
+         7: (1020, 144), 8: (476, 145), 9: (1164, 216), 10: (620, 189), 11: (1548, 408), 12: (684, 261),
+         13: (1692, 500), 14: (828, 333), 15: (2076, 776), 16: (892, 413), 17: (2220, 884), 18: (1036, 533),
+         19: (2604, 1240)}
+ABC662 = {0: (16, 104, -103), 1: (80, 60, -75), 2: (16, 56, -23), 3: (80, 76, -23), 4: (16, 120, -35),
+          5: (80, 140, -15), 6: (16, 72, 5), 7: (80, 156, 25)}
+
+
+def qp491(n):
+    m, r = divmod(n, 20)
+    b, c = BC491[r]
+    return (520 if r % 2 == 0 else 1320) * m * m + b * m + c
+
+
+def qp662(n):
+    m, r = divmod(n, 8)
+    a, b, c = ABC662[r]
+    return a * m * m + b * m + c
+
+
 def qp259(n):
     return 5 if n % 2 == 0 else 4 * n * n + 4 * n - 12
 
 
 CASES = [
-    # rule, A-number, form set, p, K, learn to, closed form, valid from, g.f. (num, den) or None
-    (161, "A270450", "three", 12, 8, 300, qp161, 12, (NUM161, DEN161)),
-    (259, "A271054", "eight", 2, 3, 160, qp259, 2, None),
+    # rule, A-number, form set, p, K, learn to, closed form, valid from, g.f. (num, den) or None, first stage T0
+    (161, "A270450", "three", 12, 8, 300, qp161, 12, (NUM161, DEN161), 40),
+    (259, "A271054", "eight", 2, 3, 160, qp259, 2, None, 40),
+    (491, "A272539", "four", 12, 8, 300, qp491, 26, GF491, 50),
+    (662, "A273388", "lattice", 8, 24, 300, qp662, 32, GF662, 60),
 ]
 
 # First 30 terms of each OEIS b-file (Robert Price), to pin down the rule convention.
@@ -190,18 +237,22 @@ OEIS_START = {
           1444, 541, 1656, 489, 1972, 717, 2240],
     259: [1, 5, 5, 36, 5, 108, 5, 212, 5, 348, 5, 516, 5, 716, 5, 948, 5, 1212, 5, 1508, 5, 1836, 5, 2196, 5, 2588,
           5, 3012, 5, 3468],
+    491: [1, 5, 13, 32, 41, 76, 77, 164, 137, 240, 173, 428, 249, 520, 317, 800, 405, 892, 525, 1248, 589, 1408, 733,
+          1824, 837, 2012, 1025, 2484, 1141, 2700],
+    662: [1, 5, 9, 21, 21, 45, 33, 81, 49, 109, 73, 181, 105, 241, 89, 297, 181, 401, 137, 449, 289, 585, 229, 637,
+          381, 821, 305, 893, 477, 1089],
 }
 
 
 def main():
     ok = True
-    for rule, A, fs, p, K, L, qp, start, gf in CASES:
+    for rule, A, fs, p, K, L, qp, start, gf, t0 in CASES:
         forms = FORMSETS[fs]
         nl, emax, Q = arrangement(forms, p, K)
-        S0 = max(T0, floor(emax) + 1, start)
+        S0 = max(t0, floor(emax) + 1, start)
         need = S0 + 3 * Q - 1
         N = max(need, 800)
-        counts, frames = simulate(rule, N, keep=set(range(T0, L + 1)))
+        counts, frames = simulate(rule, N, keep=set(range(t0, L + 1)))
         F, conf, last = learn(frames, forms, p, K)
         oe = OEIS_START[rule] == counts[:30]
         bad_qp = [n for n in range(start, N + 1) if qp(n) != counts[n]]
@@ -220,6 +271,11 @@ def main():
     far = qp161(2 ** 15 - 1)
     print("A270450(32767) from the formula:", far, "(OEIS A270451 lists 2898945628)")
     ok &= far == 2898945628
+    # and OEIS A272540 = A272539 at stages 2^k - 1, k = 12..15 (b-file)
+    far491 = [qp491(2 ** k - 1) for k in range(12, 16)]
+    print("A272539 at stages 4095..32767 from the formula:", far491,
+          "(OEIS A272540 lists 55357400, 221444460, 885807468, 3543288984)")
+    ok &= far491 == [55357400, 221444460, 885807468, 3543288984]
     print("ALL OK" if ok else "SOMETHING FAILED")
 
 
