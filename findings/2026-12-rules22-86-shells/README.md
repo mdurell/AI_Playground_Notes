@@ -14,7 +14,7 @@ For n ≥ 1, write n = 2m or 2m+1. Let wt(m) be the number of 1-bits of m, and l
 >
 > with a(0) = 1 and a(1) = 5.
 
-For example m = 3 gives the subsets s = 0, 1, 2, 3, so a(6) = 4·(3 + 1 + 1 + 3) = 32. Then a(7) = 96 − 16 = 80 for rule 22 and 96 for rule 86.
+For example m = 3 gives the subsets s = 0, 1, 2, 3, so a(6) = 4·(3 + 1 + 1 + 3) = 32. Then a(7) = 96 − 8 = 88 for rule 22 and 96 for rule 86.
 
 At m = 2^k − 1 these give the closed forms already proved for the stage-2^n−1 entries A269716 and A270126 (see prior work).
 
