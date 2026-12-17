@@ -7,6 +7,8 @@
   3. Records which table entries (s, c) the rule-6 evolution ever reads; the proof says only
      (s,c) in {(0,0),(0,1),(1,0),(1,1),(2,0),(4,0),(4,1)} occur, never (2,1), (3,0) or (3,1).
   4. Compares with the OEIS b-file of A269695 (n = 0..300) if b269695.txt is next to this script.
+  5. Control: one-bit changes of rule 6 at table entries the proof reads (rules 2, 4, 7, 14, 22, 262, 518)
+     must leave the formula within the first four stages.
 
 Convention: new state = bit (2s + c) of the rule, s = ON count of the 4 von Neumann neighbours, c = centre.
 """
@@ -91,6 +93,7 @@ def cells(rows, R):
 
 def main():
     ok = True
+    skipped = False
 
     # 1. counts, all eight rules
     for rule in (6, 38, 70, 102, 134, 166, 198, 230):
@@ -132,8 +135,16 @@ def main():
         ok &= not bad
     else:
         print("b269695.txt not found; skipping the OEIS comparison")
+        skipped = True
 
-    print("ALL OK" if ok else "SOMETHING FAILED")
+    # 5. control
+    for r2 in (2, 4, 7, 14, 22, 262, 518):
+        cs = simulate(r2, 8)
+        first = next((n for n in range(9) if cs[n] != formula(n)), None)
+        print(f"control rule {r2:3d} (bit {(r2 ^ 6).bit_length() - 1} differs from rule 6): first departure at n = {first}")
+        ok &= first is not None and first <= 4
+
+    print(("ALL OK" + (" (OEIS comparison skipped)" if skipped else "")) if ok else "SOMETHING FAILED")
     return 0 if ok else 1
 
 

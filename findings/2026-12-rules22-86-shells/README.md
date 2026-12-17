@@ -45,7 +45,7 @@ So one step gives 12ρ − 4 cells per shell for rule 22 and 12ρ for rule 86. S
 - **A gap radius g = ρ ± 2 with ρ in R.** These cells are OFF, and their neighbours lie in the bands of g − 2 and g + 2.
   - With exactly one of these in R, an interior cell has 2 ON neighbours, so it is born.
   - An axis cell has 1 ON neighbour, or else 3, of which one is a missing inner axis cell under rule 22 (2 ON) and none is missing under rule 86 (3 ON). Either way it is born.
-  - With both in R, every cell has 4 ON neighbours under rule 86, and 3 at the axis under rule 22, so it stays OFF.
+  - With both in R, interior cells have 4 ON neighbours under both rules, and axis cells have 4 under rule 86 and 3 under rule 22, so the shell stays OFF.
   - The one special case is g = 0 (ρ = 2): the origin has 0 ON neighbours under rule 22 and 4 under rule 86, so it stays OFF.
 - **All other cells** have s = 0 and c = 0.
 

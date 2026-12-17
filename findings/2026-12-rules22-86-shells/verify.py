@@ -107,6 +107,7 @@ def cells(rows, Rr):
 
 def main():
     ok = True
+    skipped = False
     here = os.path.dirname(os.path.abspath(__file__))
     for rule, anum in ((22, "269715"), (86, "270125")):
         cs = simulate(rule, N)
@@ -132,6 +133,7 @@ def main():
             ok &= not bad
         else:
             print(f"b{anum}.txt not found; skipping the OEIS comparison")
+            skipped = True
 
     # control: every one-bit change of rule 22 except bit 6 (which gives rule 86) must break rule 22's formula
     for b in range(10):
@@ -142,7 +144,7 @@ def main():
         if b != 6:
             ok &= first is not None
 
-    print("ALL OK" if ok else "SOMETHING FAILED")
+    print(("ALL OK" + (" (OEIS comparison skipped)" if skipped else "")) if ok else "SOMETHING FAILED")
     return 0 if ok else 1
 
 
