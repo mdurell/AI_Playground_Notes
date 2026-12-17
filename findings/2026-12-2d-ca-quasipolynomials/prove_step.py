@@ -1,6 +1,6 @@
 """Step half of the proof (needs z3: pip install z3-solver). Uses the simulator in verify.py.
 
-Claim for rule R and stage t >= T0 (40, 40, 50, 60 for rules 161, 259, 491, 662): the cell (x, y) is
+Claim for rule R and stage t >= T0 (40, 40, 50, 60, 100, 100 for rules 161, 259, 491, 662, 734, 606): the cell (x, y) is
     background(t)                                   if u + v > t   (outside the light cone),
     F(clip_K(forms(t, u, v)), t mod p, u mod p, v mod p)   otherwise,
 with u = max(|x|,|y|), v = min(|x|,|y|) and F the table learned from the simulation on stages T0..LEARN.
@@ -11,11 +11,11 @@ the 8 symmetries of the square, so centres with 0 <= y <= x suffice; one query p
 (t mod p, u mod p, v mod p) x {origin, axis, diagonal, interior}.
 --flip changes one ON entry of F to OFF; the proof must then fail.
 
-Usage: python prove_step.py 161 | 259 | 491 | 662   [--flip]
+Usage: python prove_step.py 161 | 259 | 491 | 662 | 734 | 606   [--flip]
 """
 import sys, itertools, time
 import z3
-from verify import simulate, background, bit, FORMSETS, CASES
+from verify import simulate, background, bit, FORMSETS, CASES, Learner
 
 
 def main():
@@ -24,12 +24,10 @@ def main():
     _, A, fs, p, K, L = case[:6]
     T0 = case[9]
     forms = FORMSETS[fs]; nf = len(forms)
-    _, frames = simulate(rule, L, keep=set(range(T0, L + 1)))
-    F = {}
-    for t, fr in frames.items():
-        for (x, y), s in fr.items():
-            k = tuple(max(-K, min(K, a * t + b * x + c * y)) for a, b, c in forms) + (t % p, x % p, y % p)
-            assert F.setdefault(k, s) == s, "table conflict"
+    lr = Learner(forms, p, K, T0, L)
+    simulate(rule, L, lr)
+    assert lr.conflicts == 0, "table conflict"
+    F = lr.F
     if flip:
         on = sorted(k for k in F if F[k]); F[on[len(on) // 2]] = 0
     assert p % 2 == 0  # the background has period 2 from t = 1, so t mod p fixes it
