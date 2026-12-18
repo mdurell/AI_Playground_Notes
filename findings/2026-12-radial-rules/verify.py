@@ -1,13 +1,17 @@
-"""Re-runs every check for the radial-rules finding (rules 425, 513, 598, 771). Python 3 only, no packages.
-About two minutes.
+"""Re-runs every check for the radial-rules finding (rules 425, 513, 598, 771, 790). Python 3 only, no packages.
+About three minutes.
 
   1. Condition C (the rule gives the same answer for 1, 2 and 3 ON neighbours, for both cell states) holds for
      86, 425, 513, 598, 771 and fails for 790; prints the 1D rule each one runs on the radii.
+     For 790 the off-axis rule is used, and the radius rows never contain the one triple (0,0,1) where axis
+     cells would disagree.
   2. A 2D simulator (bit-parallel rows, background tracked) equals D(R_n), cell by cell over the whole grid, n <= N_SHAPE.
-  3. The four count formulas equal the 2D simulation for n <= N_2D, and the count from the radii for n <= N_1D.
+  3. The five count formulas equal the 2D simulation for n <= N_2D, and the count from the radii for n <= N_1D.
   4. Lemmas E and E1 (rule 126 in two-cell blocks), exhaustively over every radius pattern on p = 1..8.
-  5. The OEIS b-files, if b272089.txt, b272702.txt, b273150.txt, b273499.txt are next to this script.
-  6. Controls: a one-term change to each formula fails.
+  5. Rule 790: the radius rows equal the closed form (zeros at d = n - r odd with (d+1)/2 a submask of n+1) for
+     n <= N_1D, and never contain 001 at r >= 2.
+  6. The OEIS b-files, if b272089.txt, b272702.txt, b273150.txt, b273499.txt, b273561.txt are next to this script.
+  7. Controls: a one-term change to each formula fails.
 Exits 1 if anything fails.
 
 Convention: new state = bit (2s + c) of the rule, s = ON count of the 4 von Neumann neighbours, c = centre.
@@ -18,7 +22,7 @@ import os
 import sys
 
 N_SHAPE, N_2D, N_1D = 100, 400, 2500
-RULES = {771: "273499", 598: "273150", 425: "272089", 513: "272702"}
+RULES = {771: "273499", 598: "273150", 425: "272089", 513: "272702", 790: "273561"}
 
 
 def f(rule, c, s):
@@ -144,7 +148,20 @@ def a513(n, last_term=True):
     return (4 * k + 3) ** 2 - 32 * B + 8 * A - (1 if last_term and (k + 1) & k == 0 else 0)
 
 
-FORMULA = {771: a771, 598: a598, 425: a425, 513: a513}
+def a790(n, sub=True):
+    k = top(n + 1)
+    j = n + 1 - 2 ** k
+    s = wt(j)
+    return 2 * n * n + 2 * n + 1 - 4 * ((2 ** s - 1) * (n + 1) - (2 ** s if sub else 2 ** (s - 1)) * j)
+
+
+def row790(n, m=None):
+    """Closed form of rule 790's radius row: R[r] = 0 iff d = n - r is odd and e = (d+1)/2 is a submask of m = n+1."""
+    m = n + 1 if m is None else m
+    return [0 if (n - r) % 2 and ((n - r + 1) // 2) & m == (n - r + 1) // 2 else 1 for r in range(n + 1)]
+
+
+FORMULA = {771: a771, 598: a598, 425: a425, 513: a513, 790: a790}
 
 # one-term changes that must fail
 _mut = {0: 1}
@@ -162,6 +179,7 @@ MUTANTS = {
     598: a598_mut,
     425: a598,
     513: lambda n: a513(n, last_term=False),
+    790: lambda n: a790(n, sub=False),
 }
 
 
@@ -217,7 +235,7 @@ def main():
         print(f"rule {rule}: condition C {'holds' if condition_c(rule) else 'fails'}; radius rule = ECA {eca_number(rule)}")
     ok &= all(condition_c(r) for r in (86, 425, 513, 598, 771)) and not condition_c(790)
 
-    for rule in (86, 425, 513, 598, 771):
+    for rule in (86, 425, 513, 598, 771, 790):
         Rs = radii(rule, max(N_SHAPE, N_1D))
         bad = []
 
@@ -238,6 +256,16 @@ def main():
         ok &= not bad
         if rule not in FORMULA:
             continue
+        if rule == 790:
+            trim = lambda R, n: R[: n + 1] if not any(R[n + 1:]) else None
+            rb = [n for n in range(N_1D + 1) if trim(Rs[n], n) != row790(n)]
+            t001 = [n for n in range(N_1D + 1) for r in range(2, len(Rs[n]) - 1)
+                    if (Rs[n][r - 1], Rs[n][r], Rs[n][r + 1]) == (0, 0, 1)]
+            ctl = next((n for n in range(N_1D + 1) if row790(n) != row790(n, m=n)), None)
+            print(f"rule 790: radius rows = closed form for n <= {N_1D}: {'OK' if not rb else 'FAIL at ' + str(rb[:3])}; "
+                  f"001 at r >= 2: {'never' if not t001 else 'FAIL at ' + str(t001[:3])}; "
+                  f"control (submasks of n, not n+1) departs at n = {ctl}")
+            ok &= not rb and not t001 and ctl is not None
         fn = FORMULA[rule]
         b2 = [n for n in range(N_2D + 1) if counts[n] != fn(n)]
         b1 = [n for n in range(N_1D + 1) if box_count(Rs[n], n) != fn(n)]
