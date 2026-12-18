@@ -1,5 +1,5 @@
-"""Re-runs every check for the radial-rules finding (rules 425, 513, 598, 771, 790). Python 3 only, no packages.
-About three minutes.
+"""Re-runs every check for the radial-rules finding (rules 425, 513, 598, 771, 790, and 20, 126, 779, 798).
+Python 3 only, no packages. About four minutes.
 
   1. Condition C (the rule gives the same answer for 1, 2 and 3 ON neighbours, for both cell states) holds for
      86, 425, 513, 598, 771 and fails for 790; prints the 1D rule each one runs on the radii.
@@ -12,6 +12,9 @@ About three minutes.
      n <= N_1D, and never contain 001 at r >= 2.
   6. The OEIS b-files, if b272089.txt, b272702.txt, b273150.txt, b273499.txt, b273561.txt are next to this script.
   7. Controls: a one-term change to each formula fails.
+  8. Rules 20, 126, 779, 798: the claimed cell sets at every stage n <= N_HP, the two-step lemma for every S with
+     odd m <= M_LEMMA (the README explains why that covers all m), the counts against the 2D simulator for
+     n <= N_2D, controls, and the b-files b269711, b270214, b273538, b273569 and b122108 if present.
 Exits 1 if anything fails.
 
 Convention: new state = bit (2s + c) of the rule, s = ON count of the 4 von Neumann neighbours, c = centre.
@@ -225,6 +228,162 @@ def lemmas_e(P=8):
     return nE, nE1, bad
 
 
+# ---------------------------------------------------------------- half-parity rules 20, 126, 779, 798
+N_HP = 80          # cell-by-cell structure checks (set-based simulator)
+M_LEMMA = 29       # two-step lemma: every odd m in 3..M_LEMMA, every S
+HP = {20: "269711", 126: "270214", 779: "273538", 798: "273569"}
+NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+
+def step_set(rule, on, bg, L):
+    new = set()
+    for x in range(-L, L + 1):
+        for y in range(-L, L + 1):
+            s = sum(((x + dx, y + dy) in on) if max(abs(x + dx), abs(y + dy)) <= L else bg for dx, dy in NB4)
+            if f(rule, (x, y) in on, s):
+                new.add((x, y))
+    return new
+
+
+def run_set(rule, N, L):
+    on, bg, out = {(0, 0)}, 0, []
+    for n in range(N + 1):
+        out.append(on)
+        on, bg = step_set(rule, on, bg, L), f(rule, bg, 4 * bg)
+    return out
+
+
+def shells(R, L):
+    return {(x, y) for x in range(-L, L + 1) for y in range(-L, L + 1) if abs(x) + abs(y) in R}
+
+
+def S_hp(m):
+    """Odd m: {m - 4e : 4e <= m, e a submask of (m+1)/2} (Pascal's row (m+1)/2 mod 2, read in from the front)."""
+    h = (m + 1) // 2
+    return {m - 4 * e for e in range(m // 4 + 1) if e & h == e}
+
+
+def pascal_step(Sm):
+    out = set()
+    for r in Sm:
+        for t in (r - 2, r + 2):
+            if t >= 0:
+                out ^= {t}
+    return out
+
+
+def TPF(m):
+    k = top(m + 1)
+    q = (m + 1 - 2 ** k) // 2
+    return 2 ** wt(q) * (2 ** k - 1), 2 ** wt(q), int((m + 3) & (m + 2) == 0)
+
+
+def a20(n, cut=0):
+    if n == 0:
+        return 1
+    if n % 2:
+        return 4 * TPF(n)[0]
+    T, P, F = TPF(n - 1)
+    return 8 * T - 4 * P + (4 - cut) * F
+
+
+def a126(n, cut=0):
+    if n == 0:
+        return 1
+    if n % 2:
+        T, P, F = TPF(n)
+        return 8 * T - 4 * P + (n == 1)
+    T, P, F = TPF(n - 1)
+    return 16 * T - (12 - cut) * P + 8 * F
+
+
+def a779(n, cut=0):
+    return 1 if n == 0 else (2 * n + 1) ** 2 - a20(n) - cut
+
+
+def a798(n, cut=0):
+    return [1, 5][n] if n < 2 else 2 * (n + 1) ** 2 + 2 * (n + 1) + 1 - a20(n + 1 - cut)
+
+
+HP_FORMULA = {20: a20, 126: a126, 779: a779, 798: a798}
+
+
+def pairs126(Sm):
+    return {r for rho in Sm for r in (rho - 1, rho) if r >= 1}
+
+
+def half_parity(here):
+    ok, skipped = True, []
+
+    def report(name, good):
+        nonlocal ok
+        print(f"{name}: {'OK' if good else 'FAIL'}")
+        ok &= bool(good)
+
+    report("S(m+2) = Pascal step of S(m), and T, P, F = sum, size, [1 in S(m)], odd m < 4000",
+           all(S_hp(m + 2) == pascal_step(S_hp(m)) and
+               TPF(m) == (sum(S_hp(m)), len(S_hp(m)), int(1 in S_hp(m))) for m in range(1, 4000, 2)))
+    L = N_HP + 3
+    st = {r: run_set(r, N_HP, L) for r in HP}
+    inner = {(x, y) for x in range(-L + 1, L) for y in range(-L + 1, L)}
+    s20, s126, s779, s798 = st[20], st[126], st[779], st[798]
+    report(f"rule 20: front shell n full, nothing beyond, ON cells on parity n, n <= {N_HP}",
+           all(shells({n}, L) <= s20[n] and all(abs(x) + abs(y) <= n and (x + y - n) % 2 == 0 for x, y in s20[n])
+               for n in range(N_HP + 1)))
+    report(f"rule 20: odd stages = D(S(n)), n <= {N_HP}",
+           all(s20[n] == shells(S_hp(n), L) for n in range(1, N_HP + 1, 2)))
+    report(f"rule 126: odd stages = D(pairs), plus the origin at n = 1, n <= {N_HP}",
+           all(s126[n] == shells(pairs126(S_hp(n)), L) | ({(0, 0)} if n == 1 else set()) for n in range(1, N_HP + 1, 2)))
+
+    def even126(n):
+        Sm = S_hp(n - 1)
+        R = {r for rho in Sm for r in range(rho - 2, rho + 2) if r >= 1}
+        cut = {(x, y) for (x, y) in shells({rho - 1 for rho in Sm if rho >= 2}, L) if x == 0 or y == 0}
+        return shells(R, L) - cut
+    report(f"rule 126: even stages = dilation of the pairs minus axis cells at rho - 1, n <= {N_HP}",
+           all(s126[n] == even126(n) for n in range(2, N_HP + 1, 2)))
+    report(f"rule 779 = complement of rule 20 at every stage n = 1..{N_HP}",
+           all(s779[n] & inner == inner - s20[n] for n in range(1, N_HP + 1)))
+    report(f"rule 798 stage n = Dia(n+1) minus rule 20 stage n+1, n = 2..{N_HP - 1}",
+           all(s798[n] == shells(set(range(n + 2)), L) - s20[n + 1] for n in range(2, N_HP)))
+
+    tot = bad = 0
+    for m in range(3, M_LEMMA + 1, 2):
+        cls = [r for r in range(m % 4, m, 4) if r >= 1]
+        LL = m + 5
+        for bits in itertools.product((0, 1), repeat=len(cls)):
+            Sm = {m} | {r for r, b in zip(cls, bits) if b}
+            for rule, conf in ((20, lambda X: shells(X, LL)), (126, lambda X: shells(pairs126(X), LL))):
+                tot += 1
+                bad += step_set(rule, step_set(rule, conf(Sm), 0, LL), 0, LL) != conf(pascal_step(Sm))
+    report(f"two-step lemma, rules 20 and 126, every S for odd m = 3..{M_LEMMA} ({tot} cases)", bad == 0)
+    ctl = sum(step_set(20, step_set(20, shells(X, 14), 0, 14), 0, 14) != shells({abs(t) for r in X for t in (r - 2, r + 2)}, 14)
+              for X in ({9}, {9, 1}, {9, 5, 1}))
+    report("control: reflecting rho - 2 = -1 to +1 instead of dropping it fails exactly when 1 is in S", ctl == 2)
+
+    for rule, fn in HP_FORMULA.items():
+        counts = simulate(rule, N_2D)
+        b2 = [n for n in range(N_2D + 1) if counts[n] != fn(n)]
+        first = next((n for n in range(N_2D + 1) if fn(n, cut=1) != fn(n)), None)
+        report(f"rule {rule}: formula = 2D count for n <= {N_2D}; one-term change departs at n = {first}",
+               not b2 and first is not None)
+        bfile = os.path.join(here, f"b{HP[rule]}.txt")
+        if os.path.exists(bfile):
+            data = [ln.split() for ln in open(bfile) if ln.strip() and not ln.startswith("#")]
+            report(f"A{HP[rule]} b-file, n = 0..{data[-1][0]}", all(fn(int(n)) == int(v) for n, v in data))
+        else:
+            print(f"b{HP[rule]}.txt not found; skipping the OEIS comparison")
+            skipped.append(HP[rule])
+    bfile = os.path.join(here, "b122108.txt")
+    if os.path.exists(bfile):
+        data = [ln.split() for ln in open(bfile) if ln.strip() and not ln.startswith("#")]
+        report(f"A122108 b-file (offset 1), n = 1..{data[-1][0]} = rule 20 at n - 1", all(a20(int(n) - 1) == int(v) for n, v in data))
+    else:
+        print("b122108.txt not found; skipping")
+        skipped.append("122108")
+    return ok, skipped
+
+
 # ---------------------------------------------------------------- main
 def main():
     ok = True
@@ -289,6 +448,10 @@ def main():
     nE, nE1, bad = lemmas_e()
     print(f"Lemma E over {nE} radius patterns, Lemma E1 over {nE1}: {'OK' if not bad else 'FAIL ' + str(bad[:2])}")
     ok &= not bad
+
+    hp_ok, hp_skipped = half_parity(here)
+    ok &= hp_ok
+    skipped += hp_skipped
 
     if ok:
         print("ALL OK" + (f" (OEIS comparison skipped for A{', A'.join(skipped)})" if skipped else ""))
