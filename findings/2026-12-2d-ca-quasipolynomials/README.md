@@ -98,7 +98,7 @@ Rule 491 is a cousin of 161: its inner zone ends at the same kinked front, u + 4
    - Once n passes the last event (three lines meeting at one point, or two parallel lines coinciding), the arrangement keeps its shape. Its vertices then move linearly in n.
    - So on each class mod Q, every region is a fixed polygon translated by an integer vector per period. Its lattice-point count is a polynomial in m of degree at most 2. This is McMullen's theorem on lattice points in polygons whose edge directions stay fixed. Q = lcm(p, p·d), where d is the lcm of the denominators of the vertex velocities.
    - The claimed formula is also a quasi-polynomial of period dividing Q and degree at most 2. Two such quasi-polynomials that agree on three consecutive terms of every class past the last event agree forever.
-   - So simulating up to S0 + 3Q finishes the proof, where S0 = max(T0, last event + 1, the first n where the formula applies).
+   - So simulating stages S0 … S0 + 3Q − 1 (three terms per residue class) finishes the proof, where S0 = max(T0, last event + 1, the first n where the formula applies).
 
 | Rule | Table keys | Table complete by stage | z3 queries | Last event | Q | Needed up to | Checked up to |
 |---|---|---|---|---|---|---|---|

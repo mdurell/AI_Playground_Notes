@@ -110,3 +110,4 @@ for j in range(1, 41):
 check(all_j, "column insertion: W = 13+3j run = W0 run + gaps of 30j, 18j, 18j, 30j steps, j = 1..40")
 check(glider_ok, "every gap step is a glider translating exactly (period 10: 1 col west, 1 row; period 6: 1 col east)")
 print("ALL PASS" if ok else "SOME CHECKS FAILED")
+raise SystemExit(0 if ok else 1)

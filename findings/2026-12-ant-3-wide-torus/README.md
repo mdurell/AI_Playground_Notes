@@ -50,9 +50,8 @@ with black counts 7,8,7,6,7,6,7,6,5,4,3,4,3,2,1,0. At t = 6H+4 the board is blan
 `python verify.py` re-runs everything with its own simulator, independent of the finder's code:
 - the period formula for H = 2 … 120;
 - Lemmas 1 and 3 for H = 6 … 120, including that the board is never blank mid-lap;
-- Lemma 2.
-
-The same simulator reproduces OEIS [A386970](https://oeis.org/A386970) term for term.
+- Lemma 2;
+- OEIS [A386970](https://oeis.org/A386970) on an n×3 board: the same simulator reproduces every term up to 2,000,000 (n = 1 … 14 and n = 16, 19, 22, …, 34). The larger terms take too long in pure Python.
 
 ## Prior work
 

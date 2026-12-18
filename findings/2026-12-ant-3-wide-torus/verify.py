@@ -6,6 +6,8 @@ Checks
   3. Lemma 2: the 6-step glider cycle
   4. Lemma 3: at t = 6H+4 the board is blank, ant at (0,-2) facing N,
      and the board is never blank for 0 < t < 6H+4   (H = 6..120)
+  5. The same simulator on an n x 3 board (3 rows, ant facing along them) reproduces every
+     OEIS A386970 term up to 2,000,000 (n = 1..14 and 16, 19, 22, ..., 34).
 Coordinates: x in Z/3 (columns), y in Z/H (rows), north = y-1.
 """
 DX = (0, 1, 0, -1); DY = (-1, 0, 1, 0)  # N E S W
@@ -62,4 +64,14 @@ for _ in range(6):
 check(blacks(g, 3, H) == {(0, r), (2, r)} and (x, y, d) == (1, r + 1, 2) and touched == {r - 1, r},
       "Lemma 2 (glider moves one row per 6 steps, touches rows r-1, r only)")
 
+# OEIS A386970, n = 1..35 (data section, read 2026-12-18)
+A386970 = [6, 8, 66, 72, 954, 196, 208, 3008, 6064, 304, 69258, 246400, 400, 29404, 1366554,
+           496, 9463764, 10930388, 592, 30519840, 70930202, 688, 61628268, 477526912,
+           784, 363496056, 16882639776, 880, 95016238440, 116172994252, 976, 89001498224,
+           801163066354, 1072, 170823484392]
+small = [(n, v) for n, v in enumerate(A386970, 1) if v <= 2 * 10**6]
+check(all(period(n, 3, 2 * 10**6) == v for n, v in small),
+      f"OEIS A386970 on an n x 3 board, all {len(small)} terms up to 2,000,000")
+
 print("ALL PASS" if ok else "SOME CHECKS FAILED")
+raise SystemExit(0 if ok else 1)
